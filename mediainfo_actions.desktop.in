@@ -1,0 +1,37 @@
+[Desktop Entry]
+Type=Service
+Name=MediaInfo
+Icon=video-x-generic
+MimeType=video/*;audio/*;image/*;
+Actions=getMediaInfoComplete;getMediaInfoSimple;getTXT;getHTML;copyMediaInfoComplete;copyMediaInfoSimple
+X-KDE-Submenu=Mediainfo menu
+
+[Desktop Action getMediaInfoComplete]
+Name=Get media info
+Icon=dialog-information
+Exec="@BINDIR@/mediainfo_menu.sh" complete %f
+
+[Desktop Action getMediaInfoSimple]
+Name=Get short media info
+Icon=dialog-information
+Exec="@BINDIR@/mediainfo_menu.sh" simple %f
+
+[Desktop Action getTXT]
+Name=Save TXT next to file
+Icon=text-plain
+Exec="@BINDIR@/mediainfo_menu.sh" txt %f
+
+[Desktop Action getHTML]
+Name=Save HTML next to file
+Icon=text-html
+Exec="@BINDIR@/mediainfo_menu.sh" html %f
+
+[Desktop Action copyMediaInfoComplete]
+Name=Copy media info
+Icon=edit-copy
+Exec="@BINDIR@/mediainfo_menu.sh" copy-complete %f
+
+[Desktop Action copyMediaInfoSimple]
+Name=Copy short media info
+Icon=edit-copy
+Exec="@BINDIR@/mediainfo_menu.sh" copy-simple %f
