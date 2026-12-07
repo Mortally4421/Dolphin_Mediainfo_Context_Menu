@@ -19,8 +19,8 @@ Type=Service
 Name=MediaInfo
 Icon=video-x-generic
 MimeType=video/*;audio/*;image/*;
-# These need to be alphabetical to have them in the order you want for the menu
-Actions=1_getMediaInfoComplete;2_getMediaInfoSimple;3_copyMediaInfoComplete;4_copyMediaInfoSimple;5_getTXT;6_getHTML;
+# Dolphin sorts actions by Action ID, so the numeric prefixes set the display order
+Actions=1_getMediaInfoComplete;2_getMediaInfoSimple;_SEPARATOR_;3_copyMediaInfoComplete;4_copyMediaInfoSimple;_SEPARATOR_;5_getTXT;6_getHTML;
 X-KDE-Submenu=Mediainfo menu
 
 [Desktop Action 1_getMediaInfoComplete]
