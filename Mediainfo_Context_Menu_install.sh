@@ -522,14 +522,13 @@ fi
 update_file "$SRC_DIR/mediainfo_menu.sh" "$BIN_DIR/mediainfo_menu.sh" 755
 update_file "$NEW_DESKTOP" "$SERVICE_DIR/mediainfo_actions.desktop" 644
 
-# Check if anything has changed and perform the appropriate action
+# Report end results, then refresh the KDE cache so Dolphin sees the current menu
 if [ "$CHANGED" = false ]; then
     if [ "$SKIPPED" = true ]; then
         echo "Done. Some files were skipped, so the existing versions are still installed."
     else
         echo "Done. Nothing needed to change."
     fi
-    exit 0
 fi
 
 if ! refresh_kde_cache; then
@@ -537,7 +536,9 @@ if ! refresh_kde_cache; then
     exit 1
 fi
 
-echo "Done. Restart Dolphin to use the updated menu."
+if [ "$CHANGED" = true ]; then
+    echo "Done. Restart Dolphin to use the updated menu."
+fi
 exit 0
 
 
