@@ -3,35 +3,36 @@ Type=Service
 Name=MediaInfo
 Icon=video-x-generic
 MimeType=video/*;audio/*;image/*;
-Actions=getMediaInfoComplete;getMediaInfoSimple;copyMediaInfoComplete;copyMediaInfoSimple;getTXT;getHTML
+# These need to be alphabetical to have them in the order you want for the menu
+Actions=item1_getMediaInfoComplete;item2_getMediaInfoSimple;item3_copyMediaInfoComplete;item4_copyMediaInfoSimple;item5_getTXT;item6_getHTML
 X-KDE-Submenu=Mediainfo menu
 
-[Desktop Action getMediaInfoComplete]
+[Desktop Action item1_getMediaInfoComplete]
 Name=Get media info
 Icon=dialog-information
 Exec="@BINDIR@/mediainfo_menu.sh" complete %f
 
-[Desktop Action getMediaInfoSimple]
+[Desktop Action item2_getMediaInfoSimple]
 Name=Get short media info
 Icon=dialog-information
 Exec="@BINDIR@/mediainfo_menu.sh" simple %f
 
-[Desktop Action copyMediaInfoComplete]
+[Desktop Action item3_copyMediaInfoComplete]
 Name=Copy media info
 Icon=edit-copy
 Exec="@BINDIR@/mediainfo_menu.sh" copy-complete %f
 
-[Desktop Action copyMediaInfoSimple]
+[Desktop Action item4_copyMediaInfoSimple]
 Name=Copy short media info
 Icon=edit-copy
 Exec="@BINDIR@/mediainfo_menu.sh" copy-simple %f
 
-[Desktop Action getTXT]
+[Desktop Action item5_getTXT]
 Name=Save TXT next to file
 Icon=text-plain
 Exec="@BINDIR@/mediainfo_menu.sh" txt %f
 
-[Desktop Action getHTML]
+[Desktop Action item6_getHTML]
 Name=Save HTML next to file
 Icon=text-html
 Exec="@BINDIR@/mediainfo_menu.sh" html %f
