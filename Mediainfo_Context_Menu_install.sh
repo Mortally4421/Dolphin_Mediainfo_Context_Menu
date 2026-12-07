@@ -38,6 +38,7 @@ SKIP_CLEANUP=false
 
 # With -y/--yes, all confirmation prompts will automatically return "yes" including backup prompts.
 ASSUME_YES=false
+ASSUME_NO=false
 UNINSTALL=false
 NO_CLEANUP=false
 DELETE_BACKUPS=false
@@ -45,6 +46,7 @@ DELETE_LOGS=false
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) ASSUME_YES=true ;;
+        -n|--no) ASSUME_YES=true ;;
         --uninstall) UNINSTALL=true ;;
         --dev) BRANCH="Dev" ;;
         --no-cleanup) NO_CLEANUP=true ;;
@@ -54,7 +56,8 @@ for arg in "$@"; do
             echo "Usage: $0 [OPTIONS]"
             echo ""
             echo "Options:"
-            echo "  -y, --yes          Skip all confirmation prompts"
+            echo "  -y, --yes          Skip all confirmation prompts with yes"
+            echo "  -n, --no           Skip all confirmation prompts with no"
             echo "  --uninstall        Remove installed files"
             echo "  --dev              Install from the Dev branch instead of main"
             echo "  --no-cleanup       Skip cleanup of temporary files"
@@ -77,14 +80,33 @@ done
 confirm() {
     local prompt=${1:-Continue?}
     local reply
-
+    
+    if [[ "$ASSUME_YES" = true && "$ASSUME_NO" = true ]]; then
+        echo "Error: --yes and --no cannot be used together." >&2
+        exit 1
+    fi
     if [ "$ASSUME_YES" = true ]; then
         return 0
+    fi
+    if [ "$ASSUME_NO" = true ]; then
+        return 1
     fi
     if ! read -r -p "$prompt [y/N] " reply < /dev/tty; then
         return 1
     fi
     [[ "$reply" =~ ^[Yy]$ ]]
+}
+
+# If automated install is selected, then echos the resulting prompt
+confirm_prompt() {
+if [ "$ASSUME_YES" = true ]; then
+    echo "$prompt [y/N] y (--yes)"
+    return 0
+fi
+if [ "$ASSUME_NO" = true ]; then
+    echo "$prompt [y/N] n (--no)"
+    return 1
+fi
 }
 
 # Helper function for cleanup_and_exit
@@ -154,6 +176,7 @@ delete_backups() {
     printf '  %s\n' "${dirs[@]}"
 
     if ! confirm "Delete these backup folders?"; then
+        confirm_prompt
         echo "No backups deleted."
         return 0
     fi
@@ -189,6 +212,7 @@ delete_logs() {
     printf '  %s\n' "${logs[@]}"
 
     if ! confirm "Delete these log files?"; then
+        confirm_prompt
         echo "No logs deleted."
         return 0
     fi
@@ -310,6 +334,7 @@ validate_desktop_file() {
         fi
 
         if confirm "Save this report to a log file?"; then
+            confirm_prompt
             if ! mkdir -p "$LOG_DIR"; then
                 echo "Error: Could not create log directory $LOG_DIR. The report was not saved." >&2
             else
@@ -358,6 +383,7 @@ fi
 
  echo "Changed: $dest differs from the latest version. Replace it with the new version? The current version will be backed up to $BACKUP_DIR."
     if ! confirm "Replace $dest with the new version?"; then
+        confirm_prompt
         echo "Skipped: $dest (no changes made)"
         SKIPPED=true
         return 0
