@@ -20,35 +20,35 @@ Name=MediaInfo
 Icon=video-x-generic
 MimeType=video/*;audio/*;image/*;
 # Dolphin sorts actions by Action ID, so the numeric prefixes set the display order
-Actions=1_getMediaInfoComplete;2_getMediaInfoSimple;_SEPARATOR_;3_copyMediaInfoComplete;4_copyMediaInfoSimple;_SEPARATOR_;5_getTXT;6_getHTML;
+Actions=1-getMediaInfoComplete;2-getMediaInfoSimple;_SEPARATOR_;3-copyMediaInfoComplete;4-copyMediaInfoSimple;_SEPARATOR_;5-getTXT;6-getHTML;
 X-KDE-Submenu=Mediainfo menu
 
-[Desktop Action 1_getMediaInfoComplete]
+[Desktop Action 1-getMediaInfoComplete]
 Name=Get media info
 Icon=dialog-information
 Exec="@BINDIR@/mediainfo_menu.sh" complete %f
 
-[Desktop Action 2_getMediaInfoSimple]
+[Desktop Action 2-getMediaInfoSimple]
 Name=Get short media info
 Icon=dialog-information
 Exec="@BINDIR@/mediainfo_menu.sh" simple %f
 
-[Desktop Action 3_copyMediaInfoComplete]
+[Desktop Action 3-copyMediaInfoComplete]
 Name=Copy media info
 Icon=edit-copy
 Exec="@BINDIR@/mediainfo_menu.sh" copy-complete %f
 
-[Desktop Action 4_copyMediaInfoSimple]
+[Desktop Action 4-copyMediaInfoSimple]
 Name=Copy short media info
 Icon=edit-copy
 Exec="@BINDIR@/mediainfo_menu.sh" copy-simple %f
 
-[Desktop Action 5_getTXT]
+[Desktop Action 5-getTXT]
 Name=Save TXT next to file
 Icon=text-plain
 Exec="@BINDIR@/mediainfo_menu.sh" txt %f
 
-[Desktop Action 6_getHTML]
+[Desktop Action 6-getHTML]
 Name=Save HTML next to file
 Icon=text-html
 Exec="@BINDIR@/mediainfo_menu.sh" html %f
