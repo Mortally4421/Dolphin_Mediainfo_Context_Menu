@@ -19,7 +19,8 @@
 mode="$1"
 file="$2"
 name=$(basename -- "$file")
-SIMPLE_FILTER='Format|Complete|Width|Height|Audio|Duration|Video|Writing'
+SIMPLE_FILTER='Format|Complete|Width|Height|Audio|Duration|Video|Writing|^(Overall )?[Bb]it rate +:'
+
 
 escape_markup() {
     local s="$1"
