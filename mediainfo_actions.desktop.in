@@ -1,37 +1,54 @@
+# https://github.com/Mortally4421/Dolphin_Mediainfo_Context_Menu/blob/main/README.md
+# Copyright (C) 2026 Mortally4421
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program. If not, see <https://www.gnu.org/licenses/>.
+
 [Desktop Entry]
 Type=Service
 Name=MediaInfo
 Icon=video-x-generic
 MimeType=video/*;audio/*;image/*;
-Actions=getMediaInfoComplete;getMediaInfoSimple;getTXT;getHTML;copyMediaInfoComplete;copyMediaInfoSimple
+# Dolphin sorts actions by Action ID, so the numeric prefixes set the display order
+Actions=1-getMediaInfoComplete;2-getMediaInfoSimple;3-copyMediaInfoComplete;4-copyMediaInfoSimple;5-getTXT;6-getHTML;
 X-KDE-Submenu=Mediainfo menu
 
-[Desktop Action getMediaInfoComplete]
+[Desktop Action 1-getMediaInfoComplete]
 Name=Get media info
 Icon=dialog-information
 Exec="@BINDIR@/mediainfo_menu.sh" complete %f
 
-[Desktop Action getMediaInfoSimple]
+[Desktop Action 2-getMediaInfoSimple]
 Name=Get short media info
 Icon=dialog-information
 Exec="@BINDIR@/mediainfo_menu.sh" simple %f
 
-[Desktop Action getTXT]
-Name=Save TXT next to file
-Icon=text-plain
-Exec="@BINDIR@/mediainfo_menu.sh" txt %f
-
-[Desktop Action getHTML]
-Name=Save HTML next to file
-Icon=text-html
-Exec="@BINDIR@/mediainfo_menu.sh" html %f
-
-[Desktop Action copyMediaInfoComplete]
+[Desktop Action 3-copyMediaInfoComplete]
 Name=Copy media info
 Icon=edit-copy
 Exec="@BINDIR@/mediainfo_menu.sh" copy-complete %f
 
-[Desktop Action copyMediaInfoSimple]
+[Desktop Action 4-copyMediaInfoSimple]
 Name=Copy short media info
 Icon=edit-copy
 Exec="@BINDIR@/mediainfo_menu.sh" copy-simple %f
+
+[Desktop Action 5-getTXT]
+Name=Save TXT next to file
+Icon=text-plain
+Exec="@BINDIR@/mediainfo_menu.sh" txt %f
+
+[Desktop Action 6-getHTML]
+Name=Save HTML next to file
+Icon=text-html
+Exec="@BINDIR@/mediainfo_menu.sh" html %f
