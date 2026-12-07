@@ -1,5 +1,6 @@
 #https://github.com/Mortally4421/Dolphin_Mediainfo_Context_Menu/blob/main/README.md
-#GNU General Public License v3.0 - <https://fsf.org/>
+#Copyright (C) 2026 Mortally4421
+#This project is licensed under the GNU General Public License v3.0 or later. See the [LICENSE](LICENSE) file for the full text, or visit <https://www.gnu.org/licenses/gpl-3.0.html>.
 
 [Desktop Entry]
 Type=Service
