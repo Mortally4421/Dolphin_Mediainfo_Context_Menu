@@ -301,13 +301,19 @@ validate_desktop_file() {
         else
             echo "The validator reported errors that are not known warnings. The install will continue, but the menu may not work correctly."
         fi
-        if confirm "Save this report to a log file?"; then
-            mkdir -p "$LOG_DIR"
-            local log="$LOG_DIR/desktop-validate-$(date +%Y%m%d-%H%M%S).log"
-            printf '%s\n' "$output" > "$log"
-            echo "Saved validator report to $log"
+        
+              if confirm "Save this report to a log file?"; then
+            if ! mkdir -p "$LOG_DIR"; then
+                echo "Error: Could not create log directory $LOG_DIR. The report was not saved." >&2
+            else
+                local log="$LOG_DIR/desktop-validate-$(date +%Y%m%d-%H%M%S).log"
+                if printf '%s\n' "$output" > "$log"; then
+                    echo "Saved validator report to $log"
+                else
+                    echo "Error: Could not write the report to $log" >&2
+                fi
+            fi
         fi
-    fi
 
     return 0
 }
