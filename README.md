@@ -8,24 +8,24 @@ Open to pull requests as I do not have access to all the distros
 
 ### Installation
 
-You can curl and run the install.sh directly:\
-```curl -sSL https://raw.githubusercontent.com/Mortally4421/mediainfo_actions.desktop-for-Dolphin-Context-Menu/main/install.sh | bash```\
+You can curl and run the Mediainfo_Context_Menu_install.sh directly:\
+```curl -sSL https://raw.githubusercontent.com/Mortally4421/mediainfo_actions.desktop-for-Dolphin-Context-Menu/main/Mediainfo_Context_Menu_Mediainfo_Context_Menu_install.sh | bash```\
 *Use ```bash -s --``` to pass arguments to the script when piped from curl.*
 
-Or clone this repo and execute install.sh:
+Or clone this repo and execute Mediainfo_Context_Menu_install.sh:
 ```
 git clone https://github.com/Mortally4421/mediainfo_actions.desktop-for-Dolphin-Context-Menu.git
 cd mediainfo_actions.desktop-for-Dolphin-Context-Menu
-chmod +x install.sh
-./install.sh
+chmod +x Mediainfo_Context_Menu_install.sh
+./Mediainfo_Context_Menu_install.sh
 ```
 
-Or download install.sh and run it yourself\
+Or download Mediainfo_Context_Menu_install.sh and run it yourself\
 Make it executable using:\
-```chmod +x /path/to/install.sh```\
+```chmod +x /path/to/Mediainfo_Context_Menu_install.sh```\
 Then run it as you would any bash script
 
-The install.sh will validate the .desktop file before installing it. Any errors with be displayed in the terminal and it will offer to save a log file
+The Mediainfo_Context_Menu_install.sh will validate the .desktop file before installing it. Any errors with be displayed in the terminal and it will offer to save a log file
 
 ### Commands
 | Command | Description |
