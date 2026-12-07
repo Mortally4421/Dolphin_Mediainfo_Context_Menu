@@ -89,19 +89,17 @@ done
 
 #  Putting all functions at start of script for easier readability
 
-# Ask a yes/no question. Returns success for yes. With --yes, always yes.
+# Ask a yes/no question, or answers it automatically if -y or -n are set
 confirm() {
     local prompt=${1:-Continue?}
     local reply
-    
-    if [[ "$ASSUME_YES" = true && "$ASSUME_NO" = true ]]; then
-        echo "Error: --yes and --no cannot be used together." >&2
-        exit 1
-    fi
+
     if [ "$ASSUME_YES" = true ]; then
+        echo "$prompt [y/N] y (--yes)"
         return 0
     fi
     if [ "$ASSUME_NO" = true ]; then
+        echo "$prompt [y/N] n (--no)"
         return 1
     fi
     if ! read -r -p "$prompt [y/N] " reply < /dev/tty; then
@@ -110,17 +108,6 @@ confirm() {
     [[ "$reply" =~ ^[Yy]$ ]]
 }
 
-# If automated install is selected, then echos the resulting prompt
-confirm_prompt() {
-if [ "$ASSUME_YES" = true ]; then
-    echo "$prompt [y/N] y (--yes)"
-    return 0
-fi
-if [ "$ASSUME_NO" = true ]; then
-    echo "$prompt [y/N] n (--no)"
-    return 1
-fi
-}
 
 # Helper function for cleanup_and_exit
 remove_temp_path() {
@@ -189,7 +176,6 @@ delete_backups() {
     printf '  %s\n' "${dirs[@]}"
 
     if ! confirm "Delete these backup folders?"; then
-        confirm_prompt
         echo "No backups deleted."
         return 0
     fi
@@ -223,9 +209,8 @@ delete_logs() {
 
     echo "Found ${#logs[@]} validator log(s) in $LOG_DIR:"
     printf '  %s\n' "${logs[@]}"
-
     if ! confirm "Delete these log files?"; then
-        confirm_prompt
+        
         echo "No logs deleted."
         return 0
     fi
@@ -347,7 +332,7 @@ validate_desktop_file() {
         fi
 
         if confirm "Save this report to a log file?"; then
-            confirm_prompt
+            
             if ! mkdir -p "$LOG_DIR"; then
                 echo "Error: Could not create log directory $LOG_DIR. The report was not saved." >&2
             else
@@ -396,7 +381,6 @@ fi
 
  echo "Changed: $dest differs from the latest version. Replace it with the new version? The current version will be backed up to $BACKUP_DIR."
     if ! confirm "Replace $dest with the new version?"; then
-        confirm_prompt
         echo "Skipped: $dest (no changes made)"
         SKIPPED=true
         return 0
