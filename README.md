@@ -9,7 +9,9 @@ Open to pull requests as I do not have access to all the distros
 ### Installation
 
 You can curl and run the Mediainfo_Context_Menu_install.sh directly:\
+
 ```curl -sSL https://raw.githubusercontent.com/Mortally4421/mediainfo_actions.desktop-for-Dolphin-Context-Menu/main/Mediainfo_Context_Menu_Mediainfo_Context_Menu_install.sh | bash```\
+
 *Use ```bash -s --``` to pass arguments to the script when piped from curl.*
 
 You can also download and install as you would any .sh file\
