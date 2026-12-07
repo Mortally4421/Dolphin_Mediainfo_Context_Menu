@@ -25,7 +25,8 @@ Use `--no-cleanup` to skip cleaning
 | Command | Description |
 |---|---|
 | `-h` / `--help` | Prints out available commands |
-| `-y` / `--yes` | Non-interactive install (backups and logs will happen automatically) |
+| `-y` / `--yes` | Non-interactive install, answers yes to all prompts |
+| `-n` / `--no` | Non-interactive install, answers no to all prompts |
 | `--uninstall` | Removes files and exits |
 | `--dev` | Installs Development branch |
 | `--no-cleanup` | Skips cleanup of temporary files |
@@ -36,13 +37,13 @@ Use `--no-cleanup` to skip cleaning
 ### Updates
 The script has checks to compare the downloaded git to the existing files (if they exist)\
 It should update the files automatically and ask for confirmation to backup old files in a timestamped directory next to the new ones/
-You can delete old backups with --delete-backups
+You can delete old backups with `--delete-backups`
 
 ### Uninstalling
 Use the `--uninstall` option to remove the .desktop and bash files
 
 ### Dependencies
-| Dependency| Explaination |
+| Dependency| Explanation |
 |---|---|
 | dolphin | scripts and desktop file made for dolphin specifically |
 | mediainfo | needed for functionality |
@@ -52,3 +53,8 @@ Use the `--uninstall` option to remove the .desktop and bash files
 Effort was made to make this distro agnostic, even if many of them won't use Dolphin by default. 
 
 The install script should automatically check for all of these dependencies (and if you actually are using Dolphin) and warn you if there is no viable option installed, then exit.
+
+### License
+Copyright (C) 2026 Mortally4421
+
+This project is licensed under the GNU General Public License v3.0 or later. See the [LICENSE](LICENSE) file for the full text, or visit <https://www.gnu.org/licenses/gpl-3.0.html>.
