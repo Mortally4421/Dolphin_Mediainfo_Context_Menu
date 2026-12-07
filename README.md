@@ -15,7 +15,7 @@ You can curl and run the Mediainfo_Context_Menu_install.sh directly:\
 *Use ```bash -s --``` to pass arguments to the script when piped from curl.*
 
 You can also download and install as you would any .sh file\
-[Mediainfo_Context_Menu.sh](https://github.com/Mortally4421/Dolphin_Mediainfo_Context_Menu/blob/main/Mediainfo_Context_Menu.sh)
+[Mediainfo_Context_Menu_install.sh](https://github.com/Mortally4421/Dolphin_Mediainfo_Context_Menu/blob/main/Mediainfo_Context_Menu_install.sh)
 
 The install script will validate the .desktop file before installing it. Any errors with be displayed in the terminal and it will offer to save a log file\
 The install script cleans up all temp files on completion or if errors encountered.
