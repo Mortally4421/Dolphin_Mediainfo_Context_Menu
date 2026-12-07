@@ -49,7 +49,7 @@ BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
 SKIP_CLEANUP=false
 
 
-# With -y/--yes, all confirmation prompts will automatically return "yes" including backup prompts.
+# Available arguments
 ASSUME_YES=false
 ASSUME_NO=false
 UNINSTALL=false
