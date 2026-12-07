@@ -4,7 +4,7 @@ Name=MediaInfo
 Icon=video-x-generic
 MimeType=video/*;audio/*;image/*;
 # These need to be alphabetical to have them in the order you want for the menu
-Actions=item1_getMediaInfoComplete;item2_getMediaInfoSimple;item3_copyMediaInfoComplete;item4_copyMediaInfoSimple;item5_getTXT;item6_getHTML
+Actions=item1_getMediaInfoComplete;item2_getMediaInfoSimple;item3_copyMediaInfoComplete;item4_copyMediaInfoSimple;item5_getTXT;item6_getHTML;
 X-KDE-Submenu=Mediainfo menu
 
 [Desktop Action item1_getMediaInfoComplete]
