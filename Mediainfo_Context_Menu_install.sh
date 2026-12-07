@@ -59,7 +59,7 @@ DELETE_LOGS=false
 for arg in "$@"; do
     case "$arg" in
         -y|--yes) ASSUME_YES=true ;;
-        -n|--no) ASSUME_YES=true ;;
+        -n|--no) ASSUME_NO=true ;;
         --uninstall) UNINSTALL=true ;;
         --dev) BRANCH="Dev" ;;
         --no-cleanup) NO_CLEANUP=true ;;
