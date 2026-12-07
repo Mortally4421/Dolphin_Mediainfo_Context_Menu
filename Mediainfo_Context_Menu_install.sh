@@ -520,7 +520,7 @@ if ! mkdir -p "$BIN_DIR" "$SERVICE_DIR"; then
     exit 1
 fi
 update_file "$SRC_DIR/mediainfo_menu.sh" "$BIN_DIR/mediainfo_menu.sh" 755
-update_file "$NEW_DESKTOP" "$SERVICE_DIR/mediainfo_actions.desktop" 644
+update_file "$NEW_DESKTOP" "$SERVICE_DIR/mediainfo_actions.desktop" 755
 
 # Report end results, then refresh the KDE cache so Dolphin sees the current menu
 if [ "$CHANGED" = false ]; then
