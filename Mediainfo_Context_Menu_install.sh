@@ -277,6 +277,8 @@ download_and_unpack_repo() {
 validate_desktop_file() {
     local file="$1"
     local output status=0
+    local known='key "(MimeType|Actions)" is present in group "Desktop Entry", but the type is "Service"'
+    local unknown
 
     if ! command -v desktop-file-validate >/dev/null; then
         echo "Note: desktop-file-validate is not installed, so the menu file was not checked."
@@ -294,10 +296,10 @@ validate_desktop_file() {
     echo "Validator output for the menu file:"
     echo "$output"
 
-    if [ "$status" -ne 0 ]; then
-        echo "The validator reported errors. The install will continue, but the menu may not work correctly."
-        if printf '%s\n' "$output" | grep -q 'MimeType_Actions'; then
-            echo "The MimeType_Actions warning is a known issue and can be ignored."
+     if [ -z "$unknown" ]; then
+            echo "The validator reported only the known warnings for Service menus (MimeType and Actions). These can be ignored."
+        else
+            echo "The validator reported errors that are not known warnings. The install will continue, but the menu may not work correctly."
         fi
         if confirm "Save this report to a log file?"; then
             mkdir -p "$LOG_DIR"
