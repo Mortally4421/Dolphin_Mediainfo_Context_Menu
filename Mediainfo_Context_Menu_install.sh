@@ -421,9 +421,6 @@ refresh_kde_cache() {
     return 1
 }
 
-# Call cleanup function on exit and errors
-trap 'cleanup_and_exit $?' EXIT
-
 # Make Dev branch installs more verbose
 if [ "$BRANCH" = "Dev" ]; then set -x; fi
 
@@ -442,6 +439,9 @@ if [ "$DELETE_LOGS" = true ]; then
     delete_logs
     exit 0
 fi
+
+# Call cleanup function on exit and errors. Keep this below any functions that do not require cleanup
+trap 'cleanup_and_exit $?' EXIT
 
 check_dolphin
 
