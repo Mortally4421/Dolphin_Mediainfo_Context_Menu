@@ -72,11 +72,13 @@ done
 
 # Ask a yes/no question. Returns success for yes. With --yes, always yes.
 confirm() {
+    local prompt=${1:-Continue?}
+    local reply
+
     if [ "$ASSUME_YES" = true ]; then
         return 0
     fi
-    local reply
-    if ! read -r -p "$1 [y/N] " reply < /dev/tty; then
+    if ! read -r -p "$prompt [y/N] " reply < /dev/tty; then
         return 1
     fi
     [[ "$reply" =~ ^[Yy]$ ]]
@@ -339,7 +341,7 @@ fi
     fi
 
  echo "Changed: $dest differs from the latest version. Replace it with the new version? The current version will be backed up to $BACKUP_DIR."
-    if ! confirm; then
+    if ! confirm "Replace $dest with the new version?"; then
         echo "Skipped: $dest (no changes made)"
         SKIPPED=true
         return 0
