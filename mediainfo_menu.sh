@@ -1,4 +1,5 @@
 #!/bin/bash
+# https://github.com/Mortally4421/Dolphin_Mediainfo_Context_Menu/blob/main/README.md
 # Copyright (C) 2026 Mortally4421
 #
 # This program is free software: you can redistribute it and/or modify
