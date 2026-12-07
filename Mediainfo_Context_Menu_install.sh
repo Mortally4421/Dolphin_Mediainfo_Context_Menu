@@ -278,7 +278,7 @@ validate_desktop_file() {
     local file="$1"
     local output status=0
     local known='key "(MimeType|Actions)" is present in group "Desktop Entry", but the type is "Service"'
-    local unknown
+    local unknown log
 
     if ! command -v desktop-file-validate >/dev/null; then
         echo "Note: desktop-file-validate is not installed, so the menu file was not checked."
@@ -296,17 +296,21 @@ validate_desktop_file() {
     echo "Validator output for the menu file:"
     echo "$output"
 
-     if [ -z "$unknown" ]; then
+    if [ "$status" -ne 0 ]; then
+        # Lines that are not one of the known Service-type warnings
+        unknown=$(grep -v -E "$known" <<< "$output" | grep -v '^[[:space:]]*$' || true)
+
+        if [ -z "$unknown" ]; then
             echo "The validator reported only the known warnings for Service menus (MimeType and Actions). These can be ignored."
         else
             echo "The validator reported errors that are not known warnings. The install will continue, but the menu may not work correctly."
         fi
-        
-              if confirm "Save this report to a log file?"; then
+
+        if confirm "Save this report to a log file?"; then
             if ! mkdir -p "$LOG_DIR"; then
                 echo "Error: Could not create log directory $LOG_DIR. The report was not saved." >&2
             else
-                local log="$LOG_DIR/desktop-validate-$(date +%Y%m%d-%H%M%S).log"
+                log="$LOG_DIR/desktop-validate-$(date +%Y%m%d-%H%M%S).log"
                 if printf '%s\n' "$output" > "$log"; then
                     echo "Saved validator report to $log"
                 else
@@ -314,6 +318,7 @@ validate_desktop_file() {
                 fi
             fi
         fi
+    fi
 
     return 0
 }
