@@ -30,6 +30,7 @@ LOG_DIR="$HOME/.local/share/mediainfo-menu-logs"
 BACKUP_ROOT="$HOME/.local/share/mediainfo_menu.sh-backups"
 # Timestamped folder for this run's backups
 BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
+SKIP_CLEANUP=false
 
 
 # With -y/--yes, all confirmation prompts will automatically return "yes" including backup prompts.
@@ -74,11 +75,10 @@ confirm() {
     if [ "$ASSUME_YES" = true ]; then
         return 0
     fi
-    if [ ! -r /dev/tty ]; then
+    local reply
+    if ! read -r -p "$1 [y/N] " reply < /dev/tty; then
         return 1
     fi
-    local reply
-    read -r -p "$1 [y/N] " reply < /dev/tty
     [[ "$reply" =~ ^[Yy]$ ]]
 }
 
@@ -106,25 +106,29 @@ remove_temp_path() {
 
 #  Called by trap, respects --no-cleanup, cleans temp files safely, then exits with code passed from elsewhere
 cleanup_and_exit() {
-local exit_code=${1:-1}
-local message=${2:-}
-    
-trap - EXIT
-    
-if [ -n "$message" ]; then
-    echo "$message" >&2
-fi
-if [ "$NO_CLEANUP" = true ]; then
-    exit "$exit_code"
-        else
-    #  cleans temp directory for repo files
-        remove_temp_path "temporary directory" "$SRC_DIR"
-        remove_temp_path "desktop file" "$NEW_DESKTOP"
- fi
+    local exit_code=${1:-1}
+    local message=${2:-}
+
+    trap - EXIT
+
+    if [ -n "$message" ]; then
+        echo "$message" >&2
+    fi
+
+    if [ "$NO_CLEANUP" = true ] || [ "$SKIP_CLEANUP" = true ]; then
+        exit "$exit_code"
+    fi
+
+    # Clean up temporary files created during the install
+    remove_temp_path "temporary directory" "$SRC_DIR"
+    remove_temp_path "desktop file" "$NEW_DESKTOP"
+
     exit "$exit_code"
 }
 
 delete_backups() {
+    SKIP_CLEANUP=true
+    
     if [ ! -d "$BACKUP_ROOT" ]; then
         echo "No backups found."
         return 0
@@ -158,6 +162,8 @@ delete_backups() {
 }
 
 delete_logs() {
+    SKIP_CLEANUP=true
+    
     if [ ! -d "$LOG_DIR" ]; then
         echo "No log folder found."
         return 0
@@ -288,7 +294,9 @@ validate_desktop_file() {
 
     if [ "$status" -ne 0 ]; then
         echo "The validator reported errors. The install will continue, but the menu may not work correctly."
-        echo "There are known warnings about (MimeType_Actions is present in group Desktop Entry, but the type is Service). These can be ignored"
+        if printf '%s\n' "$output" | grep -q 'MimeType_Actions'; then
+            echo "The MimeType_Actions warning is a known issue and can be ignored."
+        fi
         if confirm "Save this report to a log file?"; then
             mkdir -p "$LOG_DIR"
             local log="$LOG_DIR/desktop-validate-$(date +%Y%m%d-%H%M%S).log"
@@ -312,7 +320,7 @@ update_file() {
         exit 1
     fi
     echo "Installed: $dest"
-    CHANGED=true
+CHANGED=true
     return
 fi
 
@@ -348,7 +356,7 @@ if ! cp -p "$dest" "$BACKUP_DIR/"; then
     echo "Error: Could not back up $dest. Leaving it unchanged." >&2
     exit 1
 fi
-# Move and prepare new files into destination directory
+# Copy and prepare new files into destination directory
 if ! install -m "$mode" "$new" "$dest.tmp"; then
     rm -f -- "$dest.tmp"
     echo "Error: Could not stage $dest. Leaving it unchanged." >&2
@@ -385,6 +393,7 @@ remove_installed_file() {
 }
 
 uninstall_files() {
+    SKIP_CLEANUP=true
     local status=0
 
     remove_installed_file "menu script" "$BIN_DIR/mediainfo_menu.sh" || status=1
@@ -403,7 +412,6 @@ uninstall_files() {
 
     return "$status"
 }
-
 
 # Function to refresh KDE service menu cache so changes apply
 refresh_kde_cache() {
@@ -424,6 +432,9 @@ refresh_kde_cache() {
 # Make Dev branch installs more verbose
 if [ "$BRANCH" = "Dev" ]; then set -x; fi
 
+# Call cleanup function on exit and errors
+trap 'cleanup_and_exit $?' EXIT
+
 # Uninstall and cleanup options
 if [ "$UNINSTALL" = true ]; then
     uninstall_files
@@ -439,9 +450,6 @@ if [ "$DELETE_LOGS" = true ]; then
     delete_logs
     exit 0
 fi
-
-# Call cleanup function on exit and errors. Keep this below any functions that do not require cleanup
-trap 'cleanup_and_exit $?' EXIT
 
 check_dolphin
 
