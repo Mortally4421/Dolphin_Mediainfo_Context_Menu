@@ -3,7 +3,7 @@ Type=Service
 Name=MediaInfo
 Icon=video-x-generic
 MimeType=video/*;audio/*;image/*;
-Actions=getMediaInfoComplete;getMediaInfoSimple;getTXT;getHTML;copyMediaInfoComplete;copyMediaInfoSimple
+Actions=getMediaInfoComplete;getMediaInfoSimple;copyMediaInfoComplete;copyMediaInfoSimple;getTXT;getHTML
 X-KDE-Submenu=Mediainfo menu
 
 [Desktop Action getMediaInfoComplete]
