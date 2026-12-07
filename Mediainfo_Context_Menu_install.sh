@@ -1,44 +1,38 @@
 #!/bin/bash
-set -eo pipefail
+set -uo pipefail
 
-#  All global variables first, grouped together but not well organized
-
+#  All global variables first, grouped together
+# Repo variables
 REPO_OWNER="Mortally4421"
 REPO_NAME="Dolphin_Mediainfo_Context_Menu"
 BRANCH="main"
 REPO_URL="https://github.com/$REPO_OWNER/$REPO_NAME"
 
+# Install directory variables
 BIN_DIR="$HOME/.local/bin"
-
 SRC_DIR=""
 NEW_DESKTOP=""
 
-CHANGED=false
-
-PM=""
+# Distro variables
 DISTRO_NAME=""
 DISTRO_ID=""
+PM=""
 
+# Variables for update_file function
+CHANGED=false
+SKIPPED=false
 
-# Base directories (respect XDG_DATA_HOME if set)
-DATA_HOME="${XDG_DATA_HOME:-$HOME/.local/share}"
-SERVICE_DIRS=(
-    "$DATA_HOME/kio/servicemenus"
-    "$DATA_HOME/kio/servicemenu"
-    "$HOME/.local/share/kio/servicemenus"
-    "$HOME/.local/share/kio/servicemenu"
-)
+# Base directory for Dolphin files
+SERVICE_DIR="$HOME/.local/share/kio/servicemenus"
 
-LEGACY_DIR="$DATA_HOME/kservices5/ServiceMenus"
-
-BACKUP_ROOT="$DATA_HOME/mediainfo_menu.sh-backups"
+# Backup and log directories
+LOG_DIR="$HOME/.local/share/mediainfo-menu-logs"
+BACKUP_ROOT="$HOME/.local/share/mediainfo_menu.sh-backups"
 # Timestamped folder for this run's backups
 BACKUP_DIR="$BACKUP_ROOT/$(date +%Y%m%d-%H%M%S)"
 
-LOG_DIR="$DATA_HOME/mediainfo-menu-logs"
 
-
-# With -y/--yes, all confirmation prompts will automatically return "yes" including backup prompts. Mistral really wanted me to make sure it has your consent
+# With -y/--yes, all confirmation prompts will automatically return "yes" including backup prompts.
 ASSUME_YES=false
 UNINSTALL=false
 NO_CLEANUP=false
@@ -48,6 +42,7 @@ for arg in "$@"; do
     case "$arg" in
         -y|--yes) ASSUME_YES=true ;;
         --uninstall) UNINSTALL=true ;;
+        --dev) BRANCH="Dev" ;;
         --no-cleanup) NO_CLEANUP=true ;;
         --delete-backups) DELETE_BACKUPS=true ;;
         --delete-logs) DELETE_LOGS=true ;;
@@ -57,7 +52,8 @@ for arg in "$@"; do
             echo "Options:"
             echo "  -y, --yes          Skip all confirmation prompts"
             echo "  --uninstall        Remove installed files"
-            echo "  --no-cleanup       Skip cleanup of temporary files (for debugging)"
+            echo "  --dev              Install from the Dev branch instead of main"
+            echo "  --no-cleanup       Skip cleanup of temporary files"
             echo "  --delete-backups   Delete old backup folders"
             echo "  --delete-logs      Delete validator log files"
             echo "  -h, --help         Show this help message"
@@ -86,26 +82,46 @@ confirm() {
     [[ "$reply" =~ ^[Yy]$ ]]
 }
 
-#  cleans temp file directories safely and respecting --no-cleanup then exits with code 0 or 1
+# Helper function for cleanup_and_exit
+remove_temp_path() {
+    local label=$1
+    local path=$2
+
+    if [ -z "$path" ]; then
+        echo "No $label to clean up. None was created."
+        return 0
+    fi
+
+    if [ ! -e "$path" ]; then
+        echo "No $label to clean up. $path does not exist."
+        return 0
+    fi
+
+    if rm -rf -- "$path"; then
+        echo "Cleaned up $label: $path"
+    else
+        echo "Warning: Failed to clean up $label: $path" >&2
+    fi
+}
+
+#  Called by trap, respects --no-cleanup, cleans temp files safely, then exits with code passed from elsewhere
 cleanup_and_exit() {
-    local exit_code=$1
-    local message=$2
-    if [ -n "$message" ]; then
-        echo "$message" >&2
-    fi
+local exit_code=${1:-1}
+local message=${2:-}
+    
+trap - EXIT
+    
+if [ -n "$message" ]; then
+    echo "$message" >&2
+fi
+if [ "$NO_CLEANUP" = true ]; then
+    exit "$exit_code"
+        else
     #  cleans temp directory for repo files
-    if [ -n "$SRC_DIR" ] && [ -d "$SRC_DIR" ] && [ "$NO_CLEANUP" = false ]; then
-        if ! rm -rf "$SRC_DIR" 2>/dev/null; then
-        echo "Warning: Failed to clean up temporary directory $SRC_DIR" >&2
-        fi
-    fi
-    #  cleans temp directory for .desktop file
-    if [ -n "$NEW_DESKTOP" ] && [ -f "$NEW_DESKTOP" ] && [ "$NO_CLEANUP" = false ]; then
-        if ! rm -f "$NEW_DESKTOP" 2>/dev/null; then
-        echo "Warning: Failed to clean up temporary directory $NEW_DESKTOP" >&2
-        fi
-    fi
-    exit $exit_code
+        remove_temp_path "temporary directory" "$SRC_DIR"
+        remove_temp_path "desktop file" "$NEW_DESKTOP"
+ fi
+    exit "$exit_code"
 }
 
 delete_backups() {
@@ -186,8 +202,8 @@ fi
 detect_distro_PM() {
     if [ -f /etc/os-release ]; then
         . /etc/os-release
-        DISTRO_NAME="${PRETTY_NAME:-$ID}"
-        DISTRO_ID=" $ID $ID_LIKE "
+        DISTRO_NAME="${PRETTY_NAME:-${ID:-}}"
+        DISTRO_ID=" ${ID:-} ${ID_LIKE:-}"
     fi
 
     if [ "${ID:-}" = "steamos" ]; then
@@ -196,13 +212,13 @@ detect_distro_PM() {
         PM="rpm-ostree"          # Bazzite, Silverblue, Kinoite and other immutable Fedora images
     else
         case "$DISTRO_ID" in
-            *" fedora "*|*" rhel "*|*" centos "*) PM="dnf" ;;       # Fedora, Nobara
-            *" debian "*|*" ubuntu "*)           PM="apt" ;;       # Debian, Ubuntu, Pop!_OS, Mint, Hannah Montana Linux (2026)
+            *" fedora "*|*" rhel "*|*" centos "*) PM="dnf" ;;      # Fedora, Nobara, Rocky Linux
+            *" debian "*|*" ubuntu "*)           PM="apt" ;;       # Debian, Ubuntu, Kubuntu, Pop!_OS, Mint, Hannah Montana Linux (2026)
             *" arch "*|*" cachyos "*)            PM="pacman" ;;    # Arch, CachyOS, Manjaro, EndeavourOS
             *" suse "*|*" opensuse "*)           PM="zypper" ;;    # openSUSE
         esac
     fi
-echo "$PM $DISTRO_NAME"
+echo "Detected system: $DISTRO_NAME"
 }
 
 # Print the install command for the detected package manager
@@ -229,12 +245,24 @@ pkg_for_qdbus() {
     esac
 }
 
-determine_service_dir() {
-SERVICE_DIR="${SERVICE_DIRS[0]}"  # Use first service directory as default
-if [ -z "$SERVICE_DIR" ]; then
-    echo "Error: Could not determine service directory" >&2
-    cleanup_and_exit 1
-fi
+download_and_unpack_repo() {
+    SRC_DIR="$(mktemp -d)" || { echo "Error: Could not create the temporary directory for repo." >&2; exit 1; }
+    if [ "$BRANCH" = "Dev" ]; then
+        echo "Downloading the Dev branch of $REPO_NAME from GitHub..."
+    else
+        echo "Downloading the latest $REPO_NAME from GitHub..."
+    fi
+
+    if ! curl -fsSL "$REPO_URL/archive/refs/heads/$BRANCH.tar.gz" | tar -xz -C "$SRC_DIR" --strip-components=1; then
+        echo "Error: Failed to download or extract files from the $BRANCH branch."
+        exit 1
+    fi
+
+    if [ ! -f "$SRC_DIR/mediainfo_menu.sh" ] || [ ! -f "$SRC_DIR/mediainfo_actions.desktop.in" ]; then
+        echo "Error: Downloaded archive is missing required files."
+        echo "Expected files: mediainfo_menu.sh and mediainfo_actions.desktop.in"
+        exit 1
+    fi
 }
 
 # Check the generated desktop file. Print the report, and offer to save it if there are errors.
@@ -260,7 +288,7 @@ validate_desktop_file() {
 
     if [ "$status" -ne 0 ]; then
         echo "The validator reported errors. The install will continue, but the menu may not work correctly."
-        echo "There are known warning about MimeType_Actions is present in group Desktop Entry, but the type is Service. These can be ignored"
+        echo "There are known warnings about (MimeType_Actions is present in group Desktop Entry, but the type is Service). These can be ignored"
         if confirm "Save this report to a log file?"; then
             mkdir -p "$LOG_DIR"
             local log="$LOG_DIR/desktop-validate-$(date +%Y%m%d-%H%M%S).log"
@@ -272,11 +300,6 @@ validate_desktop_file() {
     return 0
 }
 
-# Function to ensure backup directory exists
-ensure_backup_dir() {
-    mkdir -p "$BACKUP_DIR"
-}
-
 # Install a file, or update it if it has changed. Old versions are backed up first.
 update_file() {
     local new="$1"
@@ -284,73 +307,131 @@ update_file() {
     local mode="$3"
 
     if [ ! -e "$dest" ]; then
-        install -m "$mode" "$new" "$dest"
-        echo "Installed: $dest"
-        CHANGED=true
-        return
+    if ! install -m "$mode" "$new" "$dest"; then
+        echo "Error: Could not install $dest." >&2
+        exit 1
     fi
-
-    if cmp -s "$new" "$dest"; then
-        echo "Up to date: $dest"
-        return
-    fi
-
-    echo "Changed: $dest differs from the latest version. Replace it with the new version? The current version will be backed up to $BACKUP_DIR."
-if ! confirm; then
-    echo "Skipped: $dest (no changes made)"
+    echo "Installed: $dest"
+    CHANGED=true
     return
 fi
 
+    if cmp -s "$new" "$dest"; then
+        if [ "$(stat -c %a "$dest")" != "$mode" ]; then
+            if ! chmod "$mode" "$dest"; then
+                echo "Error: Could not set permissions on $dest" >&2
+                exit 1
+            fi
+            echo "Fixed permissions: $dest"
+            CHANGED=true
+        else
+            echo "Up to date: $dest"
+        fi
+        return 0
+    fi
+
+ echo "Changed: $dest differs from the latest version. Replace it with the new version? The current version will be backed up to $BACKUP_DIR."
+    if ! confirm; then
+        echo "Skipped: $dest (no changes made)"
+        SKIPPED=true
+        return 0
+    fi
+
 echo "Creating backup of current version..."
-ensure_backup_dir
-cp -p "$dest" "$BACKUP_DIR/"
-install -m "$mode" "$new" "$dest.tmp"
-mv -f "$dest.tmp" "$dest"
+# Create backup directory and exit if error
+if ! mkdir -p "$BACKUP_DIR"; then
+    echo "Error: Could not create backup directory $BACKUP_DIR. Check you have permission to create directories there. Exiting." >&2
+    exit 1
+    fi
+# Copy existing files into backup directory
+if ! cp -p "$dest" "$BACKUP_DIR/"; then
+    echo "Error: Could not back up $dest. Leaving it unchanged." >&2
+    exit 1
+fi
+# Move and prepare new files into destination directory
+if ! install -m "$mode" "$new" "$dest.tmp"; then
+    rm -f -- "$dest.tmp"
+    echo "Error: Could not stage $dest. Leaving it unchanged." >&2
+    exit 1
+fi
+# Overwrite the old files with the new ones prepared above
+if ! mv -f "$dest.tmp" "$dest"; then
+    rm -f -- "$dest.tmp"
+    echo "Error: Could not move files into $dest. Exiting." >&2
+    exit 1
+fi
+
 echo "Updated: $dest (backup saved to $BACKUP_DIR)"
 CHANGED=true
 }
 
+# Helper function to remove one installed file and report the result
+remove_installed_file() {
+    local label=$1
+    local path=$2
+
+    if [ ! -e "$path" ] && [ ! -L "$path" ]; then
+        echo "Not installed: $label did not exist at $path"
+        return 0
+    fi
+
+    if rm -f -- "$path"; then
+        echo "Removed $label: $path"
+        return 0
+    fi
+
+    echo "Error: Failed to remove $label: $path" >&2
+    return 1
+}
+
 uninstall_files() {
-    determine_service_dir
-    local files_removed=0
+    local status=0
 
-    if [ -f "$BIN_DIR/mediainfo_menu.sh" ]; then
-        rm -f "$BIN_DIR/mediainfo_menu.sh"
-        files_removed=$((files_removed + 1))
-    fi
-
-    if [ -f "$SERVICE_DIR/mediainfo_actions.desktop" ]; then
-        rm -f "$SERVICE_DIR/mediainfo_actions.desktop"
-        files_removed=$((files_removed + 1))
-    fi
-
-    if [ "$files_removed" -gt 0 ]; then
-        echo "Removed $files_removed files"
-        CHANGED=true
-    else
-        echo "No files to remove"
-    fi
+    remove_installed_file "menu script" "$BIN_DIR/mediainfo_menu.sh" || status=1
+    remove_installed_file "menu service file" "$SERVICE_DIR/mediainfo_actions.desktop" || status=1
 
     if ! refresh_kde_cache; then
-        echo "Warning: Could not refresh KDE service menu cache"
-        exit 1
+        echo "Warning: Could not refresh KDE service menu cache" >&2
+        status=1
     fi
+
+    if [ "$status" -eq 0 ]; then
+        echo "Uninstall complete. Restart Dolphin to finish removing the menu."
+    else
+        echo "Uninstall finished with errors. See the messages above." >&2
+    fi
+
+    return "$status"
 }
+
 
 # Function to refresh KDE service menu cache so changes apply
 refresh_kde_cache() {
     if command -v kbuildsycoca6 >/dev/null; then
         echo "Refreshing KDE service menu cache (kbuildsycoca6)..."
         kbuildsycoca6 --noincremental
+        return
     elif command -v kbuildsycoca5 >/dev/null; then
         echo "Refreshing KDE service menu cache (kbuildsycoca5)..."
         kbuildsycoca5 --noincremental
-    else
-        echo "Warning: Could not find kbuildsycoca to refresh KDE service menu cache" >&2
-        return 1
+        return
     fi
-    return 0
+
+    echo "Warning: Could not find kbuildsycoca to refresh KDE service menu cache" >&2
+    return 1
 }
+
+# Call cleanup function on exit and errors
+trap 'cleanup_and_exit $?' EXIT
+
+# Make Dev branch installs more verbose
+if [ "$BRANCH" = "Dev" ]; then set -x; fi
+
+# Uninstall and cleanup options
+if [ "$UNINSTALL" = true ]; then
+    uninstall_files
+    exit $?
+fi
 
 if [ "$DELETE_BACKUPS" = true ]; then
     delete_backups
@@ -365,24 +446,12 @@ fi
 check_dolphin
 
 detect_distro_PM
-read PM DISTRO_NAME <<< $(detect_distro_PM)
-echo "Detected system: $DISTRO_NAME"
-
-determine_service_dir
-
-# Uninstall option
-if [[ "$*" == *"--uninstall"* ]]; then
-    echo "Uninstalling Dolphin MediaInfo context menu..."
-    uninstall_files
-    exit 0
-fi
-
 
 # Warn about missing tools and give install instructions
 if ! command -v mediainfo >/dev/null; then
     echo "WARNING: mediainfo is not installed. The menu actions will not work until you install it."
     echo "  Install it with: $(install_cmd mediainfo)"
-    cleanup_and_exit 1
+    exit 1
 fi
 if ! command -v kdialog >/dev/null && ! command -v zenity >/dev/null && ! command -v yad >/dev/null; then
     echo "WARNING: no dialog tool found. The info windows and error messages need kdialog, zenity, or yad."
@@ -393,14 +462,16 @@ fi
 
 # Check for a clipboard tool: qdbus, then wl-clipboard, then xclip
 CLIPBOARD_TOOL=""
-if command -v qdbus >/dev/null; then
+if command -v qdbus6 >/dev/null; then
+    CLIPBOARD_TOOL="qdbus6"
+elif command -v qdbus >/dev/null; then
     CLIPBOARD_TOOL="qdbus"
 elif command -v wl-copy >/dev/null; then
     CLIPBOARD_TOOL="wl-copy"
 elif command -v xclip >/dev/null; then
     CLIPBOARD_TOOL="xclip"
 else
-    echo "Error: one of qdbus, wl-clipboard, or xclip must be installed for the copy actions."
+    echo "Error: one of qdbus/qdbus6, wl-clipboard, or xclip must be installed for the copy actions."
     echo "Install one of them with one of these commands:"
     echo "  $(install_cmd "$(pkg_for_qdbus)")        (recommended on KDE Plasma)"
     echo "  $(install_cmd wl-clipboard)              (Wayland)"
@@ -409,61 +480,42 @@ else
 fi
 echo "Using clipboard tool: $CLIPBOARD_TOOL"
 
-# Get the latest files, use the local copy if run from a clone, otherwise download them
-SCRIPT_DIR=""
-if [ -n "${BASH_SOURCE[0]:-}" ] && [ -f "${BASH_SOURCE[0]}" ]; then
-    SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-fi
-if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/mediainfo_menu.sh" ] && [ -f "$SCRIPT_DIR/mediainfo_actions.desktop.in" ]; then
-    SRC_DIR="$SCRIPT_DIR"
-else
-    echo "Downloading the latest $REPO_NAME from GitHub..."
-    SRC_DIR="$(mktemp -d)"
-    if ! curl -fsSL "$REPO_URL/archive/refs/heads/$BRANCH.tar.gz" | tar -xz -C "$SRC_DIR" --strip-components=1; then
-        echo "Error: Failed to download or extract files."
-        cleanup_and_exit 1
-    fi
-
-    # Verify we got the required files after download
-    if [ ! -f "$SRC_DIR/mediainfo_menu.sh" ] || [ ! -f "$SRC_DIR/mediainfo_actions.desktop.in" ]; then
-        echo "Error: Downloaded archive is missing required files."
-        echo "Expected files: mediainfo_menu.sh and mediainfo_actions.desktop.in"
-        rm -rf "$SRC_DIR"
-        cleanup_and_exit 1
-    fi
-fi
+download_and_unpack_repo
 
 # Build and validate the desktop file for this user's home directory
-NEW_DESKTOP="$(mktemp --suffix=.desktop)"
-sed "s|@BINDIR@|$BIN_DIR|g" "$SRC_DIR/mediainfo_actions.desktop.in" > "$NEW_DESKTOP"
+NEW_DESKTOP="$(mktemp --suffix=.desktop)" || { echo "Error: Could not create the temporary desktop file." >&2; exit 1; }
 
+if ! sed "s|@BINDIR@|$BIN_DIR|g" "$SRC_DIR/mediainfo_actions.desktop.in" > "$NEW_DESKTOP"; then
+    echo "Error: Could not build the menu file." >&2
+    exit 1
+fi
 validate_desktop_file "$NEW_DESKTOP"
 
-CHANGED=false
-update_file "$SRC_DIR/mediainfo_menu.sh" "$BIN_DIR/mediainfo_menu.sh" 755
-update_file "$NEW_DESKTOP" "$SERVICE_DIR/mediainfo_actions.desktop" 755
-
-
-
+# Make the directories for the new files, then install or update the files and give them the correct permissions
 if ! mkdir -p "$BIN_DIR" "$SERVICE_DIR"; then
     echo "Error: Failed to create required directories" >&2
-    cleanup_and_exit 1
+    exit 1
 fi
+update_file "$SRC_DIR/mediainfo_menu.sh" "$BIN_DIR/mediainfo_menu.sh" 755
+update_file "$NEW_DESKTOP" "$SERVICE_DIR/mediainfo_actions.desktop" 644
 
-chmod 755 "$BIN_DIR/mediainfo_menu.sh"
-chmod 755 "$SERVICE_DIR/mediainfo_actions.desktop"
-
+# Check if anything has changed and perform the appropriate action
+if [ "$CHANGED" = false ]; then
+    if [ "$SKIPPED" = true ]; then
+        echo "Done. Some files were skipped, so the existing versions are still installed."
+    else
+        echo "Done. Nothing needed to change."
+    fi
+    exit 0
+fi
 
 if ! refresh_kde_cache; then
     echo "Warning: Could not refresh KDE service menu cache" >&2
-    cleanup_and_exit 1
-else
-    if [ "$CHANGED" = true ]; then
-        cleanup_and_exit 0 "Done. Restart Dolphin to use the updated menu."
-    else
-        cleanup_and_exit 0 "Done. Nothing needed to change."
-    fi
+    exit 1
 fi
+
+echo "Done. Restart Dolphin to use the updated menu."
+exit 0
 
 
 
