@@ -12,20 +12,12 @@ You can curl and run the Mediainfo_Context_Menu_install.sh directly:\
 ```curl -sSL https://raw.githubusercontent.com/Mortally4421/mediainfo_actions.desktop-for-Dolphin-Context-Menu/main/Mediainfo_Context_Menu_Mediainfo_Context_Menu_install.sh | bash```\
 *Use ```bash -s --``` to pass arguments to the script when piped from curl.*
 
-Or clone this repo and execute Mediainfo_Context_Menu_install.sh:
-```
-git clone https://github.com/Mortally4421/mediainfo_actions.desktop-for-Dolphin-Context-Menu.git
-cd mediainfo_actions.desktop-for-Dolphin-Context-Menu
-chmod +x Mediainfo_Context_Menu_install.sh
-./Mediainfo_Context_Menu_install.sh
-```
+You can also download and install as you would any .sh file\
+[Mediainfo_Context_Menu.sh](https://github.com/Mortally4421/Dolphin_Mediainfo_Context_Menu/blob/main/Mediainfo_Context_Menu.sh)
 
-Or download Mediainfo_Context_Menu_install.sh and run it yourself\
-Make it executable using:\
-```chmod +x /path/to/Mediainfo_Context_Menu_install.sh```\
-Then run it as you would any bash script
-
-The Mediainfo_Context_Menu_install.sh will validate the .desktop file before installing it. Any errors with be displayed in the terminal and it will offer to save a log file
+The install script will validate the .desktop file before installing it. Any errors with be displayed in the terminal and it will offer to save a log file\
+The install script cleans up all temp files on completion or if errors encountered.
+Use `--no-cleanup` to skip cleaning
 
 ### Commands
 | Command | Description |
@@ -33,6 +25,7 @@ The Mediainfo_Context_Menu_install.sh will validate the .desktop file before ins
 | `-h` / `--help` | Prints out available commands |
 | `-y` / `--yes` | Non-interactive install (backups and logs will happen automatically) |
 | `--uninstall` | Removes files and exits |
+| `--dev` | Installs Development branch |
 | `--no-cleanup` | Skips cleanup of temporary files |
 | `--delete-backups` | Delete old backup folders |
 | `--delete-logs` | Delete validator log files |
@@ -43,10 +36,8 @@ The script has checks to compare the downloaded git to the existing files (if th
 It should update the files automatically and ask for confirmation to backup old files in a timestamped directory next to the new ones/
 You can delete old backups with --delete-backups
 
-### Cleanup
-
-The script has a built in cleanup_and_exit() function that will clean temp files on success or error handling\
-You can disable this by including --no-cleanup when running
+### Uninstalling
+Use the `--uninstall` option to remove the .desktop and bash files
 
 ### Dependencies
 | Dependency| Explaination |
