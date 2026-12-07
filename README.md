@@ -53,8 +53,3 @@ Use the `--uninstall` option to remove the .desktop and bash files
 Effort was made to make this distro agnostic, even if many of them won't use Dolphin by default. 
 
 The install script should automatically check for all of these dependencies (and if you actually are using Dolphin) and warn you if there is no viable option installed, then exit.
-
-### License
-Copyright (C) 2026 Mortally4421
-
-This project is licensed under the GNU General Public License v3.0 or later. See the [LICENSE](LICENSE) file for the full text, or visit <https://www.gnu.org/licenses/gpl-3.0.html>.
