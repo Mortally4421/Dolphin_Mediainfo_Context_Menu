@@ -50,6 +50,6 @@ Use the `--uninstall` option to remove the .desktop and bash files
 | kdialog (Plasma) / zenity (GNOME) / yad | Prints popup dialogs, will fallback to notify-send if all else fails |
 | qdbus (KDE) / wl-clipboard (Wayland) / or xclip (X11) | clipboard binary for functionality |
 
-Effort was made to make this distro agnostic, even if many of them won't use Dolphin by default. 
+Effort was made to make this distro agnostic, even if many of them won't use Dolphin by default. Limited testing has been done on non-KDE based distros
 
 The install script should automatically check for all of these dependencies (and if you actually are using Dolphin) and warn you if there is no viable option installed, then exit.
